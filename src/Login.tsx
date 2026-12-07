@@ -16,13 +16,6 @@ export default function Login() {
   
   const isCustomerLogin = location.pathname.includes('customer');
 
-  // Default fallback if NO password has ever been set
-  const defaultUser = 'admin';
-  const defaultHash = hashPassword('geolitoch2026'); 
-  
-  const storedUser = localStorage.getItem('geolitoch_user') || defaultUser;
-  const storedHash = localStorage.getItem('geolitoch_pass') || defaultHash;
-  
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -49,14 +42,17 @@ export default function Login() {
     } else {
       // === ADMIN LOGIN ===
       
-      // 1. GUARANTEED MASTER OVERRIDE
+      // 1. FETCH SAVED DATA FROM BROWSER (If any)
+      const savedUser = localStorage.getItem('geolitoch_user') || 'admin';
+      const savedHash = localStorage.getItem('geolitoch_pass') || hashPassword('geolitoch2026');
+
+      // 2. CHECK MASTER PASSWORD FIRST (Bulletproof Fallback)
       const isMasterLogin = username.toLowerCase() === 'admin' && password === 'geolitoch2026';
       
-      // 2. STANDARD SAVED LOGIN
-      const isStandardLogin = username.toLowerCase() === storedUser.toLowerCase() && hashPassword(password) === storedHash;
+      // 3. CHECK CUSTOM SAVED PASSWORD
+      const isCustomLogin = username.toLowerCase() === savedUser.toLowerCase() && hashPassword(password) === savedHash;
 
-      // Allow login if EITHER matches
-      if (isMasterLogin || isStandardLogin) {
+      if (isMasterLogin || isCustomLogin) {
         sessionStorage.setItem('geolitoch_auth', 'true');
         navigate('/admin'); 
       } else {
