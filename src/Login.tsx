@@ -48,10 +48,15 @@ export default function Login() {
       }
     } else {
       // === ADMIN LOGIN ===
-      // Strictly check against what is saved in LocalStorage
-      const isMatch = username.toLowerCase() === storedUser.toLowerCase() && hashPassword(password) === storedHash;
+      
+      // 1. GUARANTEED MASTER OVERRIDE
+      const isMasterLogin = username.toLowerCase() === 'admin' && password === 'geolitoch2026';
+      
+      // 2. STANDARD SAVED LOGIN
+      const isStandardLogin = username.toLowerCase() === storedUser.toLowerCase() && hashPassword(password) === storedHash;
 
-      if (isMatch) {
+      // Allow login if EITHER matches
+      if (isMasterLogin || isStandardLogin) {
         sessionStorage.setItem('geolitoch_auth', 'true');
         navigate('/admin'); 
       } else {
