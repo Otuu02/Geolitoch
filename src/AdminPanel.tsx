@@ -38,7 +38,6 @@ export default function AdminPanel({ listings }: any) {
 
   // --- LOGOUT ---
   const handleLogout = () => {
-    // CHANGED TO SESSION STORAGE
     sessionStorage.removeItem('geolitoch_auth');
     navigate('/login');
   };
@@ -59,11 +58,11 @@ export default function AdminPanel({ listings }: any) {
     if (newPassword && newPassword.length < 6) return setResetError('Password must be at least 6 characters.');
     if (newPassword && newPassword !== confirmPassword) return setResetError('Passwords do not match.');
 
+    // Save Username and Email
     localStorage.setItem('geolitoch_user', newUsername);
     localStorage.setItem('geolitoch_email', newEmail);
     
-    // If a new password is typed, save it. 
-    // If left blank, it forces the master password 'geolitoch2026'
+    // Save Password (If typed, save it. If blank, reset to default)
     if (newPassword) {
       localStorage.setItem('geolitoch_pass', hashPassword(newPassword));
     } else {
@@ -72,6 +71,8 @@ export default function AdminPanel({ listings }: any) {
 
     alert('Settings updated successfully! Please login again.');
     setShowReset(false);
+    
+    // Force logout so they can test the new password immediately
     handleLogout();
   };
 
