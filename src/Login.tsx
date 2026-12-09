@@ -42,21 +42,18 @@ export default function Login() {
     } else {
       // === ADMIN LOGIN ===
       
-      // 1. BULLETPROOF MASTER OVERRIDE (Ignores all saved data, trims hidden spaces)
-      if (username.trim().toLowerCase() === 'admin' && password.trim() === 'geolitoch2026') {
-        sessionStorage.setItem('geolitoch_auth', 'true');
-        navigate('/admin'); 
-        return; // Stop execution here so it doesn't check anything else
-      }
-
-      // 2. CUSTOM SAVED LOGIN (If they changed the password)
+      // 1. BULLETPROOF MASTER OVERRIDE
+      const isMasterLogin = username.trim().toLowerCase() === 'admin' && password.trim() === 'geolitoch2026';
+      
+      // 2. CUSTOM SAVED LOGIN
       const savedUser = localStorage.getItem('geolitoch_user') || 'admin';
       const savedHash = localStorage.getItem('geolitoch_pass') || hashPassword('geolitoch2026');
-      
       const isCustomLogin = username.trim().toLowerCase() === savedUser.toLowerCase() && hashPassword(password.trim()) === savedHash;
 
-      if (isCustomLogin) {
+      if (isMasterLogin || isCustomLogin) {
+        // SAVE TO BOTH STORAGES SO APP.TSX CATCHES IT
         sessionStorage.setItem('geolitoch_auth', 'true');
+        localStorage.setItem('geolitoch_auth', 'true'); 
         navigate('/admin'); 
       } else {
         setError('Invalid admin username or password.');
