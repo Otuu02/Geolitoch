@@ -42,17 +42,20 @@ export default function Login() {
     } else {
       // === ADMIN LOGIN ===
       
-      // 1. FETCH SAVED DATA FROM BROWSER (If any)
+      // 1. BULLETPROOF MASTER OVERRIDE (Ignores all saved data)
+      if (username.toLowerCase() === 'admin' && password === 'geolitoch2026') {
+        sessionStorage.setItem('geolitoch_auth', 'true');
+        navigate('/admin'); 
+        return; // Stop execution here so it doesn't check anything else
+      }
+
+      // 2. CUSTOM SAVED LOGIN (If they changed the password)
       const savedUser = localStorage.getItem('geolitoch_user') || 'admin';
       const savedHash = localStorage.getItem('geolitoch_pass') || hashPassword('geolitoch2026');
-
-      // 2. CHECK MASTER PASSWORD FIRST (Bulletproof Fallback)
-      const isMasterLogin = username.toLowerCase() === 'admin' && password === 'geolitoch2026';
       
-      // 3. CHECK CUSTOM SAVED PASSWORD
       const isCustomLogin = username.toLowerCase() === savedUser.toLowerCase() && hashPassword(password) === savedHash;
 
-      if (isMasterLogin || isCustomLogin) {
+      if (isCustomLogin) {
         sessionStorage.setItem('geolitoch_auth', 'true');
         navigate('/admin'); 
       } else {
